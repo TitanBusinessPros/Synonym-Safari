@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synonym Safari - Animal Sounds Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #1a2a6c;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .animal-display {
+            font-size: 6rem;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .sound-indicator {
+            font-size: 2rem;
+            margin: 10px 0;
+        }
+
+        .matching-game {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .word-column, .synonym-column {
+            width: 45%;
+            min-height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .word, .synonym {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .word:hover, .synonym:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .selected {
+            background: rgba(255, 204, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        .matched {
+            background: rgba(0, 255, 0, 0.3);
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        .incorrect {
+            background: rgba(255, 0, 0, 0.3);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress {
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #ffcc00, #ff9900);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .final-scene {
+            position: relative;
+            height: 600px;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .winner-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: #ffcc00;
+            text-shadow: 5px 5px 10px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .bouncing-animal {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            animation: bounceAround 5s infinite alternate;
+        }
+
+        @keyframes bounceAround {
+            0% { transform: translate(0, 0) rotate(0); }
+            25% { transform: translate(200px, 100px) rotate(90deg); }
+            50% { transform: translate(400px, 0) rotate(180deg); }
+            75% { transform: translate(200px, -100px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .matching-game {
+                flex-direction: column;
+            }
+            
+            .word-column, .synonym-column {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            .animal-display {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <h1>Synonym Safari</h1>
+            <div class="animal-display">🦁</div>
+            <p>Welcome to Synonym Safari! Match words with their synonyms to progress through 50 exciting levels.</p>
+            <p>Learning made fun by Titan Business Pros LLC</p>
+            <button id="start-btn" class="btn">Start New Game</button>
+            <button id="continue-btn" class="btn">Continue Game</button>
+            <div style="margin-top: 20px;">
+                <label>
+                    <input type="checkbox" id="sound-toggle" checked> Enable Animal Sounds
+                </label>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <h1>Level <span id="level-number">1</span></h1>
+            <h2 id="animal-name">Lion</h2>
+            <div class="animal-display" id="animal-emoji">🦁</div>
+            <div class="sound-indicator" id="sound-indicator">🔊 Sound Ready!</div>
+            <div class="progress">
+                <div>Progress: <span id="current-level">1</span>/50</div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 2%;"></div>
+                </div>
+            </div>
+            <div class="matching-game">
+                <div class="word-column" id="word-column">
+                    <!-- Words will be populated by JavaScript -->
+                </div>
+                <div class="synonym-column" id="synonym-column">
+                    <!-- Synonyms will be populated by JavaScript -->
+                </div>
+            </div>
+            <button id="check-btn" class="btn">Check Answers</button>
+            <button id="hint-btn" class="btn">Hint</button>
+            <button id="menu-btn" class="btn">Main Menu</button>
+        </div>
+
+        <!-- Final Screen -->
+        <div id="final-screen" class="screen">
+            <h1>Congratulations!</h1>
+            <div class="winner-text">Winner!</div>
+            <div class="final-scene" id="final-scene">
+                <!-- Animal emojis will be added by JavaScript -->
+            </div>
+            <button id="play-again-btn" class="btn">Play Again</button>
+            <button id="main-menu-btn" class="btn">Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data - 50 levels with animals and synonym pairs
+        const gameData = [
+            // Level 1 - Lion
+            {
+                animal: "Lion",
+                emoji: "🦁",
+                sound: "https://assets.mixkit.co/active_storage/sfx/259/259-preview.mp3",
+                words: [
+                    { word: "happy", synonym: "joyful" },
+                    { word: "big", synonym: "large" },
+                    { word: "small", synonym: "tiny" },
+                    { word: "fast", synonym: "quick" },
+                    { word: "smart", synonym: "clever" }
+                ]
+            },
+            // Level 2 - Elephant
+            {
+                animal: "Elephant",
+                emoji: "🐘",
+                sound: "https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3",
+                words: [
+                    { word: "angry", synonym: "mad" },
+                    { word: "beautiful", synonym: "pretty" },
+                    { word: "funny", synonym: "humorous" },
+                    { word: "sad", synonym: "unhappy" },
+                    { word: "tired", synonym: "sleepy" }
+                ]
+            },
+            // Level 3 - Giraffe
+            {
+                animal: "Giraffe",
+                emoji: "🦒",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "brave", synonym: "courageous" },
+                    { word: "bright", synonym: "shiny" },
+                    { word: "calm", synonym: "peaceful" },
+                    { word: "cold", synonym: "chilly" },
+                    { word: "difficult", synonym: "hard" }
+                ]
+            },
+            // Level 4 - Monkey
+            {
+                animal: "Monkey",
+                emoji: "🐵",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "easy", synonym: "simple" },
+                    { word: "empty", synonym: "vacant" },
+                    { word: "famous", synonym: "well-known" },
+                    { word: "fast", synonym: "swift" },
+                    { word: "friendly", synonym: "kind" }
+                ]
+            },
+            // Level 5 - Zebra
+            {
+                animal: "Zebra",
+                emoji: "🦓",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "funny", synonym: "amusing" },
+                    { word: "glad", synonym: "happy" },
+                    { word: "good", synonym: "excellent" },
+                    { word: "great", synonym: "wonderful" },
+                    { word: "happy", synonym: "cheerful" }
+                ]
+            },
+            // Level 6 - Kangaroo
+            {
+                animal: "Kangaroo",
+                emoji: "🦘",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "hot", synonym: "warm" },
+                    { word: "huge", synonym: "enormous" },
+                    { word: "intelligent", synonym: "smart" },
+                    { word: "interesting", synonym: "fascinating" },
+                    { word: "kind", synonym: "nice" }
+                ]
+            },
+            // Level 7 - Penguin
+            {
+                animal: "Penguin",
+                emoji: "🐧",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "lazy", synonym: "idle" },
+                    { word: "little", synonym: "small" },
+                    { word: "loud", synonym: "noisy" },
+                    { word: "mad", synonym: "angry" },
+                    { word: "new", synonym: "fresh" }
+                ]
+            },
+            // Level 8 - Panda
+            {
+                animal: "Panda",
+                emoji: "🐼",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "nice", synonym: "pleasant" },
+                    { word: "old", synonym: "ancient" },
+                    { word: "perfect", synonym: "flawless" },
+                    { word: "powerful", synonym: "strong" },
+                    { word: "pretty", synonym: "attractive" }
+                ]
+            },
+            // Level 9 - Tiger
+            {
+                animal: "Tiger",
+                emoji: "🐯",
+                sound: "https://assets.mixkit.co/active_storage/sfx/259/259-preview.mp3",
+                words: [
+                    { word: "quick", synonym: "fast" },
+                    { word: "quiet", synonym: "silent" },
+                    { word: "rich", synonym: "wealthy" },
+                    { word: "right", synonym: "correct" },
+                    { word: "sad", synonym: "sorrowful" }
+                ]
+            },
+            // Level 10 - Bear
+            {
+                animal: "Bear",
+                emoji: "🐻",
+                sound: "https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3",
+                words: [
+                    { word: "scared", synonym: "afraid" },
+                    { word: "sharp", synonym: "pointed" },
+                    { word: "short", synonym: "brief" },
+                    { word: "silly", synonym: "foolish" },
+                    { word: "smart", synonym: "intelligent" }
+                ]
+            },
+            // Level 11 - Cheetah
+            {
+                animal: "Cheetah",
+                emoji: "🐆",
+                sound: "https://assets.mixkit.co/active_storage/sfx/259/259-preview.mp3",
+                words: [
+                    { word: "strange", synonym: "odd" },
+                    { word: "strong", synonym: "powerful" },
+                    { word: "tall", synonym: "high" },
+                    { word: "tiny", synonym: "small" },
+                    { word: "tired", synonym: "weary" }
+                ]
+            },
+            // Level 12 - Wolf
+            {
+                animal: "Wolf",
+                emoji: "🐺",
+                sound: "https://assets.mixkit.co/active_storage/sfx/259/259-preview.mp3",
+                words: [
+                    { word: "ugly", synonym: "unattractive" },
+                    { word: "unhappy", synonym: "sad" },
+                    { word: "warm", synonym: "hot" },
+                    { word: "weak", synonym: "feeble" },
+                    { word: "wet", synonym: "damp" }
+                ]
+            },
+            // Level 13 - Fox
+            {
+                animal: "Fox",
+                emoji: "🦊",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "wild", synonym: "untamed" },
+                    { word: "wise", synonym: "smart" },
+                    { word: "wonderful", synonym: "marvelous" },
+                    { word: "young", synonym: "youthful" },
+                    { word: "brave", synonym: "fearless" }
+                ]
+            },
+            // Level 14 - Deer
+            {
+                animal: "Deer",
+                emoji: "🦌",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "bright", synonym: "brilliant" },
+                    { word: "calm", synonym: "serene" },
+                    { word: "clean", synonym: "spotless" },
+                    { word: "clever", synonym: "intelligent" },
+                    { word: "cold", synonym: "freezing" }
+                ]
+            },
+            // Level 15 - Rabbit
+            {
+                animal: "Rabbit",
+                emoji: "🐰",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "cute", synonym: "adorable" },
+                    { word: "dark", synonym: "gloomy" },
+                    { word: "dirty", synonym: "filthy" },
+                    { word: "dry", synonym: "arid" },
+                    { word: "dull", synonym: "boring" }
+                ]
+            },
+            // Level 16 - Squirrel
+            {
+                animal: "Squirrel",
+                emoji: "🐿️",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "early", synonym: "prompt" },
+                    { word: "easy", synonym: "effortless" },
+                    { word: "empty", synonym: "hollow" },
+                    { word: "evil", synonym: "wicked" },
+                    { word: "exciting", synonym: "thrilling" }
+                ]
+            },
+            // Level 17 - Raccoon
+            {
+                animal: "Raccoon",
+                emoji: "🦝",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "fair", synonym: "just" },
+                    { word: "famous", synonym: "renowned" },
+                    { word: "fast", synonym: "rapid" },
+                    { word: "fat", synonym: "plump" },
+                    { word: "fierce", synonym: "ferocious" }
+                ]
+            },
+            // Level 18 - Hedgehog
+            {
+                animal: "Hedgehog",
+                emoji: "🦔",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "fragile", synonym: "delicate" },
+                    { word: "free", synonym: "liberated" },
+                    { word: "fresh", synonym: "new" },
+                    { word: "friendly", synonym: "amiable" },
+                    { word: "funny", synonym: "comical" }
+                ]
+            },
+            // Level 19 - Owl
+            {
+                animal: "Owl",
+                emoji: "🦉",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "generous", synonym: "giving" },
+                    { word: "gentle", synonym: "tender" },
+                    { word: "glad", synonym: "pleased" },
+                    { word: "good", synonym: "virtuous" },
+                    { word: "great", synonym: "superb" }
+                ]
+            },
+            // Level 20 - Eagle
+            {
+                animal: "Eagle",
+                emoji: "🦅",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "happy", synonym: "delighted" },
+                    { word: "hard", synonym: "difficult" },
+                    { word: "healthy", synonym: "well" },
+                    { word: "heavy", synonym: "weighty" },
+                    { word: "helpful", synonym: "useful" }
+                ]
+            },
+            // Level 21 - Hawk
+            {
+                animal: "Hawk",
+                emoji: "🦅",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "high", synonym: "tall" },
+                    { word: "huge", synonym: "immense" },
+                    { word: "hungry", synonym: "starving" },
+                    { word: "hurt", synonym: "injured" },
+                    { word: "important", synonym: "significant" }
+                ]
+            },
+            // Level 22 - Parrot
+            {
+                animal: "Parrot",
+                emoji: "🦜",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "intelligent", synonym: "bright" },
+                    { word: "interesting", synonym: "engaging" },
+                    { word: "jealous", synonym: "envious" },
+                    { word: "jolly", synonym: "merry" },
+                    { word: "joyful", synonym: "happy" }
+                ]
+            },
+            // Level 23 - Flamingo
+            {
+                animal: "Flamingo",
+                emoji: "🦩",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "kind", synonym: "benevolent" },
+                    { word: "large", synonym: "big" },
+                    { word: "lazy", synonym: "sluggish" },
+                    { word: "light", synonym: "bright" },
+                    { word: "little", synonym: "small" }
+                ]
+            },
+            // Level 24 - Peacock
+            {
+                animal: "Peacock",
+                emoji: "🦚",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "lively", synonym: "energetic" },
+                    { word: "lonely", synonym: "solitary" },
+                    { word: "long", synonym: "lengthy" },
+                    { word: "loose", synonym: "slack" },
+                    { word: "loud", synonym: "noisy" }
+                ]
+            },
+            // Level 25 - Swan
+            {
+                animal: "Swan",
+                emoji: "🦢",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "lovely", synonym: "beautiful" },
+                    { word: "low", synonym: "short" },
+                    { word: "lucky", synonym: "fortunate" },
+                    { word: "mad", synonym: "angry" },
+                    { word: "mean", synonym: "cruel" }
+                ]
+            },
+            // Level 26 - Dolphin
+            {
+                animal: "Dolphin",
+                emoji: "🐬",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "mighty", synonym: "powerful" },
+                    { word: "miserable", synonym: "unhappy" },
+                    { word: "narrow", synonym: "thin" },
+                    { word: "nasty", synonym: "mean" },
+                    { word: "naughty", synonym: "mischievous" }
+                ]
+            },
+            // Level 27 - Whale
+            {
+                animal: "Whale",
+                emoji: "🐋",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "neat", synonym: "tidy" },
+                    { word: "nervous", synonym: "anxious" },
+                    { word: "new", synonym: "modern" },
+                    { word: "nice", synonym: "kind" },
+                    { word: "noisy", synonym: "loud" }
+                ]
+            },
+            // Level 28 - Shark
+            {
+                animal: "Shark",
+                emoji: "🦈",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "odd", synonym: "strange" },
+                    { word: "old", synonym: "aged" },
+                    { word: "open", synonym: "unlocked" },
+                    { word: "pale", synonym: "light" },
+                    { word: "perfect", synonym: "ideal" }
+                ]
+            },
+            // Level 29 - Octopus
+            {
+                animal: "Octopus",
+                emoji: "🐙",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "plain", synonym: "simple" },
+                    { word: "polite", synonym: "courteous" },
+                    { word: "poor", synonym: "needy" },
+                    { word: "powerful", synonym: "strong" },
+                    { word: "pretty", synonym: "lovely" }
+                ]
+            },
+            // Level 30 - Seahorse
+            {
+                animal: "Seahorse",
+                emoji: "🐠",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "proud", synonym: "arrogant" },
+                    { word: "quick", synonym: "fast" },
+                    { word: "quiet", synonym: "silent" },
+                    { word: "rare", synonym: "uncommon" },
+                    { word: "raw", synonym: "uncooked" }
+                ]
+            },
+            // Level 31 - Turtle
+            {
+                animal: "Turtle",
+                emoji: "🐢",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "rich", synonym: "wealthy" },
+                    { word: "ripe", synonym: "ready" },
+                    { word: "rough", synonym: "coarse" },
+                    { word: "rude", synonym: "impolite" },
+                    { word: "sad", synonym: "unhappy" }
+                ]
+            },
+            // Level 32 - Frog
+            {
+                animal: "Frog",
+                emoji: "🐸",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "safe", synonym: "secure" },
+                    { word: "scarce", synonym: "rare" },
+                    { word: "scared", synonym: "afraid" },
+                    { word: "secret", synonym: "hidden" },
+                    { word: "shallow", synonym: "superficial" }
+                ]
+            },
+            // Level 33 - Snake
+            {
+                animal: "Snake",
+                emoji: "🐍",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "sharp", synonym: "keen" },
+                    { word: "shiny", synonym: "bright" },
+                    { word: "short", synonym: "brief" },
+                    { word: "shy", synonym: "timid" },
+                    { word: "silly", synonym: "foolish" }
+                ]
+            },
+            // Level 34 - Lizard
+            {
+                animal: "Lizard",
+                emoji: "🦎",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "sincere", synonym: "honest" },
+                    { word: "skinny", synonym: "thin" },
+                    { word: "sleepy", synonym: "tired" },
+                    { word: "slim", synonym: "thin" },
+                    { word: "slippery", synonym: "smooth" }
+                ]
+            },
+            // Level 35 - Butterfly
+            {
+                animal: "Butterfly",
+                emoji: "🦋",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "slow", synonym: "sluggish" },
+                    { word: "small", synonym: "little" },
+                    { word: "smart", synonym: "intelligent" },
+                    { word: "smooth", synonym: "even" },
+                    { word: "soft", synonym: "gentle" }
+                ]
+            },
+            // Level 36 - Bee
+            {
+                animal: "Bee",
+                emoji: "🐝",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "solid", synonym: "firm" },
+                    { word: "sour", synonym: "tart" },
+                    { word: "sparkling", synonym: "shiny" },
+                    { word: "special", synonym: "unique" },
+                    { word: "splendid", synonym: "magnificent" }
+                ]
+            },
+            // Level 37 - Ladybug
+            {
+                animal: "Ladybug",
+                emoji: "🐞",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "spotless", synonym: "clean" },
+                    { word: "square", synonym: "rectangular" },
+                    { word: "steep", synonym: "sharp" },
+                    { word: "sticky", synonym: "adhesive" },
+                    { word: "stiff", synonym: "rigid" }
+                ]
+            },
+            // Level 38 - Dragonfly
+            {
+                animal: "Dragonfly",
+                emoji: "🐉",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "still", synonym: "motionless" },
+                    { word: "stout", synonym: "sturdy" },
+                    { word: "straight", synonym: "direct" },
+                    { word: "strange", synonym: "odd" },
+                    { word: "strong", synonym: "powerful" }
+                ]
+            },
+            // Level 39 - Ant
+            {
+                animal: "Ant",
+                emoji: "🐜",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "stubborn", synonym: "obstinate" },
+                    { word: "sturdy", synonym: "strong" },
+                    { word: "subtle", synonym: "slight" },
+                    { word: "sudden", synonym: "abrupt" },
+                    { word: "superb", synonym: "excellent" }
+                ]
+            },
+            // Level 40 - Spider
+            {
+                animal: "Spider",
+                emoji: "🕷️",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "sure", synonym: "certain" },
+                    { word: "swift", synonym: "fast" },
+                    { word: "tall", synonym: "high" },
+                    { word: "tame", synonym: "domesticated" },
+                    { word: "tart", synonym: "sour" }
+                ]
+            },
+            // Level 41 - Crab
+            {
+                animal: "Crab",
+                emoji: "🦀",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "tender", synonym: "gentle" },
+                    { word: "tense", synonym: "nervous" },
+                    { word: "terrible", synonym: "awful" },
+                    { word: "thick", synonym: "dense" },
+                    { word: "thin", synonym: "slender" }
+                ]
+            },
+            // Level 42 - Starfish
+            {
+                animal: "Starfish",
+                emoji: "⭐",
+                sound: "https://assets.mixkit.co/active_storage/sfx/106/106-preview.mp3",
+                words: [
+                    { word: "thirsty", synonym: "parched" },
+                    { word: "thrifty", synonym: "economical" },
+                    { word: "thrilling", synonym: "exciting" },
+                    { word: "tidy", synonym: "neat" },
+                    { word: "tight", synonym: "taut" }
+                ]
+            },
+            // Level 43 - Camel
+            {
+                animal: "Camel",
+                emoji: "🐫",
+                sound: "https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3",
+                words: [
+                    { word: "timid", synonym: "shy" },
+                    { word: "tiny", synonym: "small" },
+                    { word: "tired", synonym: "weary" },
+                    { word: "tough", synonym: "strong" },
+                    { word: "tremendous", synonym: "huge" }
+                ]
+            },
+            // Level 44 - Hippo
+            {
+                animal: "Hippo",
+                emoji: "🦛",
+                sound: "https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3",
+                words: [
+                    { word: "tricky", synonym: "difficult" },
+                    { word: "true", synonym: "accurate" },
+                    { word: "trusty", synonym: "reliable" },
+                    { word: "ugly", synonym: "unattractive" },
+                    { word: "uncommon", synonym: "rare" }
+                ]
+            },
+            // Level 45 - Rhino
+            {
+                animal: "Rhino",
+                emoji: "🦏",
+                sound: "https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3",
+                words: [
+                    { word: "uneven", synonym: "rough" },
+                    { word: "unfortunate", synonym: "unlucky" },
+                    { word: "unhappy", synonym: "sad" },
+                    { word: "unusual", synonym: "rare" },
+                    { word: "upset", synonym: "disturbed" }
+                ]
+            },
+            // Level 46 - Gorilla
+            {
+                animal: "Gorilla",
+                emoji: "🦍",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "urgent", synonym: "important" },
+                    { word: "useful", synonym: "helpful" },
+                    { word: "vacant", synonym: "empty" },
+                    { word: "vague", synonym: "unclear" },
+                    { word: "valiant", synonym: "brave" }
+                ]
+            },
+            // Level 47 - Chimpanzee
+            {
+                animal: "Chimpanzee",
+                emoji: "🐵",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "vast", synonym: "huge" },
+                    { word: "victorious", synonym: "winning" },
+                    { word: "vigorous", synonym: "energetic" },
+                    { word: "vital", synonym: "essential" },
+                    { word: "vivid", synonym: "bright" }
+                ]
+            },
+            // Level 48 - Orangutan
+            {
+                animal: "Orangutan",
+                emoji: "🦧",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "warm", synonym: "hot" },
+                    { word: "weak", synonym: "feeble" },
+                    { word: "wealthy", synonym: "rich" },
+                    { word: "weary", synonym: "tired" },
+                    { word: "wet", synonym: "damp" }
+                ]
+            },
+            // Level 49 - Lemur
+            {
+                animal: "Lemur",
+                emoji: "🐒",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "whispering", synonym: "quiet" },
+                    { word: "whole", synonym: "complete" },
+                    { word: "wide", synonym: "broad" },
+                    { word: "wild", synonym: "untamed" },
+                    { word: "wise", synonym: "smart" }
+                ]
+            },
+            // Level 50 - Koala
+            {
+                animal: "Koala",
+                emoji: "🐨",
+                sound: "https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3",
+                words: [
+                    { word: "wonderful", synonym: "marvelous" },
+                    { word: "wooden", synonym: "wood" },
+                    { word: "worried", synonym: "anxious" },
+                    { word: "worthy", synonym: "deserving" },
+                    { word: "young", synonym: "youthful" }
+                ]
+            }
+        ];
+
+        // Game state
+        let currentLevel = 0;
+        let selectedWord = null;
+        let selectedSynonym = null;
+        let matchedPairs = 0;
+        let soundEnabled = true;
+
+        // DOM elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const levelNumber = document.getElementById('level-number');
+        const animalName = document.getElementById('animal-name');
+        const animalEmoji = document.getElementById('animal-emoji');
+        const soundIndicator = document.getElementById('sound-indicator');
+        const wordColumn = document.getElementById('word-column');
+        const synonymColumn = document.getElementById('synonym-column');
+        const progressFill = document.getElementById('progress-fill');
+        const currentLevelSpan = document.getElementById('current-level');
+        const finalScene = document.getElementById('final-scene');
+        const soundToggle = document.getElementById('sound-toggle');
+
+        // Buttons
+        const startBtn = document.getElementById('start-btn');
+        const continueBtn = document.getElementById('continue-btn');
+        const checkBtn = document.getElementById('check-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const mainMenuBtn = document.getElementById('main-menu-btn');
+
+        // Event listeners
+        startBtn.addEventListener('click', startNewGame);
+        continueBtn.addEventListener('click', continueGame);
+        checkBtn.addEventListener('click', checkAnswers);
+        hintBtn.addEventListener('click', showHint);
+        menuBtn.addEventListener('click', showMainMenu);
+        playAgainBtn.addEventListener('click', startNewGame);
+        mainMenuBtn.addEventListener('click', showMainMenu);
+        soundToggle.addEventListener('change', toggleSound);
+
+        // Initialize game
+        function init() {
+            // Check for saved game
+            const savedGame = localStorage.getItem('synonymSafari');
+            if (savedGame) {
+                const gameState = JSON.parse(savedGame);
+                currentLevel = gameState.level;
+                continueBtn.style.display = 'inline-block';
+            } else {
+                continueBtn.style.display = 'none';
+            }
+            
+            // Check sound preference
+            const savedSoundPref = localStorage.getItem('synonymSafariSound');
+            if (savedSoundPref !== null) {
+                soundEnabled = savedSoundPref === 'true';
+                soundToggle.checked = soundEnabled;
+            }
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = soundToggle.checked;
+            localStorage.setItem('synonymSafariSound', soundEnabled);
+            updateSoundIndicator();
+        }
+
+        // Update sound indicator
+        function updateSoundIndicator() {
+            soundIndicator.textContent = soundEnabled ? "🔊 Sound Enabled" : "🔇 Sound Disabled";
+        }
+
+        // Start a new game
+        function startNewGame() {
+            currentLevel = 0;
+            localStorage.setItem('synonymSafari', JSON.stringify({ level: currentLevel }));
+            loadLevel();
+            showScreen(gameScreen);
+        }
+
+        // Continue saved game
+        function continueGame() {
+            loadLevel();
+            showScreen(gameScreen);
+        }
+
+        // Load current level
+        function loadLevel() {
+            const levelData = gameData[currentLevel];
+            
+            // Update UI
+            levelNumber.textContent = currentLevel + 1;
+            animalName.textContent = levelData.animal;
+            animalEmoji.textContent = levelData.emoji;
+            currentLevelSpan.textContent = currentLevel + 1;
+            progressFill.style.width = `${((currentLevel + 1) / 50) * 100}%`;
+            updateSoundIndicator();
+            
+            // Clear columns
+            wordColumn.innerHTML = '';
+            synonymColumn.innerHTML = '';
+            
+            // Reset game state
+            selectedWord = null;
+            selectedSynonym = null;
+            matchedPairs = 0;
+            
+            // Shuffle words and synonyms
+            const words = [...levelData.words];
+            const synonyms = [...levelData.words].map(pair => pair.synonym);
+            shuffleArray(synonyms);
+            
+            // Create word elements
+            words.forEach((pair, index) => {
+                const wordElement = document.createElement('div');
+                wordElement.className = 'word';
+                wordElement.textContent = pair.word;
+                wordElement.dataset.index = index;
+                wordElement.addEventListener('click', selectWord);
+                wordColumn.appendChild(wordElement);
+            });
+            
+            // Create synonym elements
+            synonyms.forEach((synonym, index) => {
+                const synonymElement = document.createElement('div');
+                synonymElement.className = 'synonym';
+                synonymElement.textContent = synonym;
+                synonymElement.dataset.index = index;
+                synonymElement.addEventListener('click', selectSynonym);
+                synonymColumn.appendChild(synonymElement);
+            });
+        }
+
+        // Play animal sound
+        function playAnimalSound(animalSound) {
+            if (soundEnabled && animalSound) {
+                const audio = new Audio(animalSound);
+                audio.play().catch(e => {
+                    console.log("Audio play failed:", e);
+                });
+            }
+        }
+
+        // Select a word
+        function selectWord(event) {
+            const wordElement = event.target;
+            
+            // If already matched, do nothing
+            if (wordElement.classList.contains('matched')) return;
+            
+            // Deselect previous selection
+            if (selectedWord) {
+                selectedWord.classList.remove('selected');
+            }
+            
+            // Select new word
+            wordElement.classList.add('selected');
+            selectedWord = wordElement;
+            
+            // If both word and synonym are selected, check if they match
+            if (selectedWord && selectedSynonym) {
+                checkMatch();
+            }
+        }
+
+        // Select a synonym
+        function selectSynonym(event) {
+            const synonymElement = event.target;
+            
+            // If already matched, do nothing
+            if (synonymElement.classList.contains('matched')) return;
+            
+            // Deselect previous selection
+            if (selectedSynonym) {
+                selectedSynonym.classList.remove('selected');
+            }
+            
+            // Select new synonym
+            synonymElement.classList.add('selected');
+            selectedSynonym = synonymElement;
+            
+            // If both word and synonym are selected, check if they match
+            if (selectedWord && selectedSynonym) {
+                checkMatch();
+            }
+        }
+
+        // Check if selected word and synonym match
+        function checkMatch() {
+            const wordIndex = parseInt(selectedWord.dataset.index);
+            const synonymIndex = parseInt(selectedSynonym.dataset.index);
+            
+            const levelData = gameData[currentLevel];
+            const correctSynonym = levelData.words[wordIndex].synonym;
+            
+            if (selectedSynonym.textContent === correctSynonym) {
+                // Correct match
+                selectedWord.classList.add('matched');
+                selectedSynonym.classList.add('matched');
+                selectedWord.classList.remove('selected');
+                selectedSynonym.classList.remove('selected');
+                
+                selectedWord = null;
+                selectedSynonym = null;
+                
+                matchedPairs++;
+                
+                // Check if all pairs are matched
+                if (matchedPairs === levelData.words.length) {
+                    // Play animal sound for the completed level
+                    playAnimalSound(levelData.sound);
+                    setTimeout(nextLevel, 1500);
+                }
+            } else {
+                // Incorrect match
+                selectedWord.classList.add('incorrect');
+                selectedSynonym.classList.add('incorrect');
+                
+                setTimeout(() => {
+                    selectedWord.classList.remove('incorrect', 'selected');
+                    selectedSynonym.classList.remove('incorrect', 'selected');
+                    selectedWord = null;
+                    selectedSynonym = null;
+                }, 1000);
+            }
+        }
+
+        // Check all answers
+        function checkAnswers() {
+            const wordElements = document.querySelectorAll('.word');
+            const synonymElements = document.querySelectorAll('.synonym');
+            const levelData = gameData[currentLevel];
+            
+            let allCorrect = true;
+            
+            wordElements.forEach((wordElement, index) => {
+                const wordIndex = parseInt(wordElement.dataset.index);
+                const correctSynonym = levelData.words[wordIndex].synonym;
+                
+                // Find the synonym element that matches this word
+                let foundMatch = false;
+                synonymElements.forEach(synonymElement => {
+                    if (synonymElement.textContent === correctSynonym && 
+                        !synonymElement.classList.contains('matched')) {
+                        foundMatch = true;
+                    }
+                });
+                
+                if (!foundMatch && !wordElement.classList.contains('matched')) {
+                    allCorrect = false;
+                    wordElement.classList.add('incorrect');
+                    setTimeout(() => {
+                        wordElement.classList.remove('incorrect');
+                    }, 1000);
+                }
+            });
+            
+            if (allCorrect) {
+                // All pairs are correct, mark them as matched
+                wordElements.forEach(wordElement => {
+                    if (!wordElement.classList.contains('matched')) {
+                        wordElement.classList.add('matched');
+                    }
+                });
+                
+                synonymElements.forEach(synonymElement => {
+                    if (!synonymElement.classList.contains('matched')) {
+                        synonymElement.classList.add('matched');
+                    }
+                });
+                
+                matchedPairs = levelData.words.length;
+                // Play animal sound for the completed level
+                playAnimalSound(levelData.sound);
+                setTimeout(nextLevel, 1500);
+            }
+        }
+
+        // Show hint
+        function showHint() {
+            const wordElements = document.querySelectorAll('.word:not(.matched)');
+            const synonymElements = document.querySelectorAll('.synonym:not(.matched)');
+            
+            if (wordElements.length === 0) return;
+            
+            // Find a random unmatched word
+            const randomWordIndex = Math.floor(Math.random() * wordElements.length);
+            const wordElement = wordElements[randomWordIndex];
+            const wordIndex = parseInt(wordElement.dataset.index);
+            
+            const levelData = gameData[currentLevel];
+            const correctSynonym = levelData.words[wordIndex].synonym;
+            
+            // Highlight the correct synonym
+            synonymElements.forEach(synonymElement => {
+                if (synonymElement.textContent === correctSynonym) {
+                    synonymElement.style.background = 'rgba(255, 255, 0, 0.5)';
+                    setTimeout(() => {
+                        synonymElement.style.background = '';
+                    }, 2000);
+                }
+            });
+        }
+
+        // Go to next level
+        function nextLevel() {
+            currentLevel++;
+            
+            // Save progress
+            localStorage.setItem('synonymSafari', JSON.stringify({ level: currentLevel }));
+            
+            if (currentLevel >= gameData.length) {
+                // Game completed
+                showFinalScreen();
+            } else {
+                // Load next level
+                loadLevel();
+            }
+        }
+
+        // Show final screen with all animals
+        function showFinalScreen() {
+            showScreen(finalScreen);
+            
+            // Clear final scene
+            finalScene.innerHTML = '';
+            
+            // Add winner text
+            const winnerText = document.createElement('div');
+            winnerText.className = 'winner-text';
+            winnerText.textContent = 'Winner!';
+            finalScene.appendChild(winnerText);
+            
+            // Add all animals bouncing around
+            gameData.forEach((level, index) => {
+                const animalDiv = document.createElement('div');
+                animalDiv.className = 'bouncing-animal';
+                
+                // Position randomly
+                const left = Math.random() * 80 + 10; // 10% to 90%
+                const top = Math.random() * 80 + 10; // 10% to 90%
+                
+                animalDiv.style.left = `${left}%`;
+                animalDiv.style.top = `${top}%`;
+                
+                // Randomize animation
+                const duration = Math.random() * 5 + 3; // 3 to 8 seconds
+                const delay = Math.random() * 2; // 0 to 2 seconds delay
+                
+                animalDiv.style.animation = `bounceAround ${duration}s infinite alternate ${delay}s`;
+                
+                // Add animal emoji
+                animalDiv.textContent = level.emoji;
+                
+                finalScene.appendChild(animalDiv);
+            });
+        }
+
+        // Show main menu
+        function showMainMenu() {
+            showScreen(welcomeScreen);
+        }
+
+        // Show specific screen
+        function showScreen(screen) {
+            welcomeScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            finalScreen.classList.remove('active');
+            
+            screen.classList.add('active');
+        }
+
+        // Shuffle array (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize the game
+        init();
+    </script>
+</body>
+</html>
